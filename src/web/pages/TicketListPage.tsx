@@ -65,7 +65,7 @@ export function TicketListPage() {
       </div>
 
       {isAgent && stats && (
-        <ul className="stats" aria-label="Queue summary">
+        <ul className="stats card" aria-label="Queue summary">
           <li><button type="button" onClick={() => setParams({})}><strong>{stats.open}</strong> open</button></li>
           <li><button type="button" className={stats.overdue ? 'alert' : ''} onClick={() => setParams({ overdue: 'true' })}>
             <strong>{stats.overdue}</strong> overdue</button></li>
@@ -108,26 +108,38 @@ export function TicketListPage() {
       )}
 
       {page && page.tickets.length > 0 && (
-        <ul className="tickets" aria-label="Tickets">
-          {page.tickets.map((ticket) => (
-            <li key={ticket.id} className="card ticket-row">
-              <div>
-                <Link to={`/tickets/${ticket.id}`} className="ticket-title">
-                  <span className="ticket-id">#{ticket.id}</span> {ticket.title}
-                </Link>
-                <p className="muted small">
-                  {label(ticket.category)} · {isAgent ? `${ticket.requester} · ` : ''}
-                  {ticket.assignee ? `Assigned to ${ticket.assignee}` : 'Not assigned yet'}
-                </p>
-              </div>
-              <div className="ticket-meta">
-                <PriorityBadge priority={ticket.priority} />
-                <StatusBadge status={ticket.status} />
-                <DueLabel ticket={ticket} now={now} />
-              </div>
-            </li>
-          ))}
-        </ul>
+        <div className="card table-card">
+          <table className="tickets">
+            <thead>
+              <tr>
+                <th scope="col">Ticket</th>
+                {isAgent && <th scope="col">Requester</th>}
+                <th scope="col">Assignee</th>
+                <th scope="col">Priority</th>
+                <th scope="col">Status</th>
+                <th scope="col">Due</th>
+              </tr>
+            </thead>
+            <tbody>
+              {page.tickets.map((ticket) => (
+                <tr key={ticket.id}>
+                  <td>
+                    <Link to={`/tickets/${ticket.id}`} className="ticket-title">
+                      <span className="ticket-id">#{ticket.id}</span> {ticket.title}
+                    </Link>
+                    <span className="sub">{label(ticket.category)}</span>
+                  </td>
+                  {isAgent && <td>{ticket.requester}</td>}
+                  <td>{ticket.assignee ?? <span className="muted">Unassigned</span>}</td>
+                  <td><PriorityBadge priority={ticket.priority} /></td>
+                  <td><StatusBadge status={ticket.status} /></td>
+                  <td><DueLabel ticket={ticket} now={now} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="table-foot">{page.total} {page.total === 1 ? 'ticket' : 'tickets'}</p>
+        </div>
       )}
 
       {page && pages > 1 && (
