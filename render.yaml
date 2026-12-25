@@ -1,0 +1,14 @@
+# Render Blueprint: New > Blueprint, pick this repo. Render asks for DATABASE_URL
+# (a PostgreSQL connection string, e.g. from Neon). Demo accounts and tickets are added on first start.
+services:
+  - type: web
+    name: support-desk
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SEED_DEMO
+        value: "true"
