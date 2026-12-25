@@ -1,0 +1,24 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: desk
+      POSTGRES_PASSWORD: desk
+      POSTGRES_DB: desk
+    ports: ["127.0.0.1:5436:5432"]
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U desk"]
+      interval: 2s
+      retries: 20
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgres://desk:desk@db:5432/desk
+      SEED_DEMO: "true"
+      INSECURE_COOKIES: "true"
+    ports: ["127.0.0.1:3100:3000"]
+    depends_on:
+      db: { condition: service_healthy }
+volumes:
+  db:
